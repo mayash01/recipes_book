@@ -208,16 +208,44 @@ function linesToSections(lines: string[]): InstructionSection[] {
   return sections.filter((s) => s.steps.length > 0);
 }
 
+// Lines in the blocks just above an element, up to the previous heading
+function linesBefore(heading: Element): string[] {
+  let start: Element | null = heading;
+  while (start && !start.previousElementSibling && start.parentElement) start = start.parentElement;
+
+  const blocks: string[][] = [];
+  for (let el = start?.previousElementSibling; el; el = el.previousElementSibling) {
+    if (/^H[1-6]$/.test(el.tagName)) break;
+    const items = Array.from(el.querySelectorAll('li'));
+    blocks.unshift(items.length ? items.map((li) => clean(li.textContent)) : cleanLines(el.innerHTML));
+    if (blocks.flat().length > 60) break;
+  }
+  return blocks.flat().filter(Boolean);
+}
+
+// "10-12 עוגיות גדולות", "6 מנות", "Serves 4"
+const YIELD_LINE =
+  /^(\d[\d\s-]*(מנות|סועדים|עוגיות|יחידות|פרוסות|כדורים|servings?|portions?|cookies|pieces)|(כמות|מספיק ל|serves|makes|yield))/i;
+
+const isPartTitle = (line: string) => line.length <= 40 && line.endsWith(':');
+
 function fromHeadings(doc: Document) {
   const ingredientsHeading = findHeading(doc, INGREDIENTS_HEADING);
-  if (!ingredientsHeading) return null;
   const methodHeading = findHeading(doc, METHOD_HEADING);
+  if (!ingredientsHeading && !methodHeading) return null;
+
+  // Some sites have no "Ingredients" heading: the list sits right above the method
+  let lines = ingredientsHeading ? linesAfter(ingredientsHeading) : linesBefore(methodHeading!);
+  const yieldLine = lines.find((l) => YIELD_LINE.test(l));
+  lines = lines.filter((l) => l !== yieldLine && !isPartTitle(l));
+  // Without a heading, only trust it if it looks like a list of amounts
+  if (!ingredientsHeading && !lines.some((l) => /^\d|^[½¼¾⅓]|^חצי|^רבע/.test(l))) return null;
+
   return {
     title: clean(doc.querySelector('h1')?.textContent),
-    yield: undefined,
+    yield: yieldLine,
     category: undefined,
-    // Part names inside the ingredient list ("For the dough:") aren't ingredients
-    ingredients: linesAfter(ingredientsHeading).filter((l) => !(l.length <= 40 && l.endsWith(':'))),
+    ingredients: lines,
     sections: methodHeading ? linesToSections(linesAfter(methodHeading)) : [],
   };
 }

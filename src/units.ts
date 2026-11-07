@@ -150,7 +150,11 @@ export function parseIngredientLine(line: string) {
   } else if (quantity !== null) {
     unit = 'pcs';
   }
-  const name = rest.replace(/^of\s+/i, '').trim();
+  // "(1/2 כוס) סוכר" → "סוכר (1/2 כוס)": the other measurement goes after the name
+  const name = rest
+    .replace(/^of\s+/i, '')
+    .replace(/^(\([^)]*\))\s*(.+)$/, '$2 $1')
+    .trim();
   return { quantity, unit, name: name || line.trim() };
 }
 
