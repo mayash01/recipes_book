@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Recipe Book",
+    "slug": "recipes-book",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mayasharon.recipebook"
+    },
+    "android": {
+      "package": "com.mayasharon.recipebook",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "The camera is used to photograph nutrition labels.",
+          "photosPermission": "Photos are used to read nutrition labels."
+        }
+      ],
+      "expo-secure-store",
+      "expo-font",
+      "expo-router"
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "server",
+      "name": "Recipe Book",
+      "shortName": "Recipes",
+      "themeColor": "#FDF3F6",
+      "backgroundColor": "#FDF3F6",
+      "favicon": "./assets/icon-192.png"
+    },
+    "scheme": "recipebook",
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "8dbadb1d-dc38-46cd-867c-ff2eac106405"
+      }
+    }
+  }
+}
